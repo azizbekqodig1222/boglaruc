@@ -1,783 +1,115 @@
-// ==========================================
-// AGRO TECH — SMART AGRICULTURE PLATFORM
-// ==========================================
-
-const STORAGE_KEY = 'agrotech_uz_state_v1';
-
-// 1. Static & Demo Datasets (Uzbek Language)
-const SECTORS_DATA = {
-  'sector-a': {
-    region: 'Toshkent viloyati (Demo)',
-    temp: '+24°C',
-    condition: 'Ochiq va quyoshli',
-    humidity: '48%',
-    wind: '12 km/s',
-    rain: '5%',
-    yield: '6.8 t/ga',
-    waterSaved: '32%'
-  },
-  'sector-b': {
-    region: "Farg'ona vodiysi (Demo)",
-    temp: '+26°C',
-    condition: 'Yengil shabada',
-    humidity: '54%',
-    wind: '9 km/s',
-    rain: '10%',
-    yield: '18.4 t/ga',
-    waterSaved: '41%'
-  },
-  'sector-c': {
-    region: 'Samarqand viloyati (Demo)',
-    temp: '+22°C',
-    condition: 'Bulutli, quruq',
-    humidity: '44%',
-    wind: '15 km/s',
-    rain: '8%',
-    yield: '34.0 t/ga',
-    waterSaved: '29%'
-  }
-};
-
-const CROPS_DATA = [
-  {
-    id: 'crop-1',
-    name: "Kuzgi Yumshoq Bug'doy (Grom)",
-    category: 'Donli ekinlar',
-    yieldRate: '6.5 - 7.5 t/ga',
-    waterNeed: "O'rtacha (450 mm)",
-    image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=80',
-    description: "Qurg'oqchilikka va zang kasalligiga chidamli yuqori hosildor kuzgi bug'doy navi.",
-    details: "Ekish me'yori: 200-220 kg/ga. Optimal harorat: 18-24°C. Azotli o'g'itlar bilan 3 bosqichda oziqlantirish tavsiya etiladi."
-  },
-  {
-    id: 'crop-2',
-    name: 'Pushti Pomidor (Yusupov Navi)',
-    category: 'Sabzavotlar',
-    yieldRate: '45 - 60 t/ga',
-    waterNeed: 'Yuqori (Tomchilatib)',
-    image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80',
-    description: "Issiqxona va ochiq maydon uchun mos, yirik va shirin mevali mahalliy seleksiya navi.",
-    details: "Tuproq pH darajasi 6.2 - 6.8 bo'lishi maqsadga muvofiq. Kaliy va kalsiy o'g'itlari meva sifatini oshiradi."
-  },
-  {
-    id: 'crop-3',
-    name: 'Intensiv Olma (Golden Delicious)',
-    category: "Mevali bog'lar",
-    yieldRate: '35 - 50 t/ga',
-    waterNeed: "O'rtacha (Tomchilatib)",
-    image: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=800&q=80',
-    description: "Pakana payvandtagli intensiv bog'lar uchun tez hosilga kiruvchi eksportbop olma navi.",
-    details: "Gektariga 2500-3000 tup ko'chat ekiladi. Dastlabki hosil 2-yildan boshlanadi."
-  },
-  {
-    id: 'crop-4',
-    name: "O'rta Tolali Paxta (Sulton)",
-    category: 'Texnik ekinlar',
-    yieldRate: '4.2 - 5.0 t/ga',
-    waterNeed: "O'rtacha-Yuqori",
-    image: 'https://images.unsplash.com/photo-1594751439417-df8aab2a0c11?auto=format&fit=crop&w=800&q=80',
-    description: "Tola chiqimi 38-40% ni tashkil etuvchi, tezpishar va viltga chidamli g'o'za navi.",
-    details: "Chigit unib chiqishi uchun tuproq harorati kamida +14°C bo'lishi shart."
-  },
-  {
-    id: 'crop-5',
-    name: 'Makkajo\'xori (Silos va Don)',
-    category: 'Donli ekinlar',
-    yieldRate: '11 - 14 t/ga',
-    waterNeed: 'Yuqori',
-    image: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80',
-    description: "Chorvachilik ozuqa bazasi va don yetishtirish uchun yuqori energiyali duragay nav.",
-    details: "Vegetatsiya davri 115-120 kun. Qator orasi 70 sm sxemada ekiladi."
-  },
-  {
-    id: 'crop-6',
-    name: 'Qizil Sabzi (Mirzoyi Qizil)',
-    category: 'Sabzavotlar',
-    yieldRate: '35 - 42 t/ga',
-    waterNeed: "O'rtacha",
-    image: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=800&q=80',
-    description: "Uzoq muddat saqlashga chidamli, karotinga boy an'anaviy o'zbek sabzi navi.",
-    details: "Yengil qumloq va unumdor bo'z tuproqlarda yuqori sifatli ildizmeva beradi."
-  }
+const imageFiles = [
+  "The_Great_Wave_off_Kanagawa.jpg","Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg","The_Starry_Night.JPG",
+  "Vincent_van_Gogh_-_Sunflowers_-_VGM高.jpg","Claude_Monet,_Impression,_soleil_levant.jpg","The_Birth_of_Venus_Botticelli.jpg",
+  "Girl_with_a_Pearl_Earring.jpg","The_Scream.jpg","The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg",
+  "American_Gothic.jpg","The_Creation_of_Adam.jpg","Las_Meninas,_by_Diego_Velázquez,_from_Prado_in_Google_Earth.jpg",
+  "Nighthawks_by_Edward_Hopper_1942.jpg","The_Persistence_of_Memory.jpg","A_Sunday_Afternoon_on_the_Island_of_La_Grande_Jatte.jpg",
+  "Water_Lilies_-_1906,_ by_Claude_Monet.jpg","The_Nightwatch_by_Rembrandt.jpg","The_Son_of_Man.jpg",
+  "David_von_Michelangelo.jpg","Auguste_Rodin_-_The_Thinker.jpg","Venus_de_Milo_Louvre_Ma399_n4.jpg",
+  "The_School_of_Athens.jpg","Whistlers_Mother_high_res.jpg","Liberty_Leading_the_People.jpg"
 ];
-
-const LIBRARY_DATA = [
-  {
-    name: "G'o'za (Gossypium hirsutum)",
-    latin: 'Malvaceae oilasi',
-    image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&q=80',
-    summary: "Issiqsevar va yorug'sevar o'simlik. Gullash va ko'sak tugish davrida namlikka talabi keskin ortadi.",
-    tags: ['pH: 6.5–7.5', 'Harorat: 25–32°C', 'NPK: 200-140-100']
-  },
-  {
-    name: "Yumshoq Bug'doy (Triticum aestivum)",
-    latin: 'Poaceae oilasi',
-    image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=400&q=80',
-    summary: "Tuplash va boshoqlash fazalarida azot va fosfor elementlariga sezgir. Sovuqqa chidamli.",
-    tags: ['pH: 6.0–7.2', 'Harorat: 15–22°C', 'NPK: 180-90-60']
-  },
-  {
-    name: 'Bodring (Cucumis sativus)',
-    latin: 'Cucurbitaceae oilasi',
-    image: 'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?auto=format&fit=crop&w=400&q=80',
-    summary: "Ildiz tizimi yuza joylashgani sababli tez-tez va iliq suv bilan sug'orishni talab qiladi.",
-    tags: ['pH: 6.0–6.8', 'Harorat: 22–28°C', 'Namlik: 75%']
-  },
-  {
-    name: 'Tok / Uzum (Vitis vinifera)',
-    latin: 'Vitaceae oilasi',
-    image: 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=400&q=80',
-    summary: "Chuqur ildiz otuvchi ko'p yillik o'simlik. Oidium va mildyu kasalliklariga qarshi profilaktika muhim.",
-    tags: ['pH: 6.5–8.0', 'Quyosh: Yuqori', 'Kaliy talabchan']
-  }
+const fileUrl = name => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(name)}`;
+const artworkSeeds = [
+["The Great Wave off Kanagawa","Katsushika Hokusai","1831","Print","Impressionism","A towering wave curls above fishing boats in this iconic woodblock print. Hokusai captures the sublime force of nature with bold composition and extraordinary rhythm."],
+["Mona Lisa","Leonardo da Vinci","c. 1503–1519","Painting","Renaissance","A portrait celebrated for its enigmatic expression, subtle atmosphere, and revolutionary use of sfumato."],
+["The Starry Night","Vincent van Gogh","1889","Painting","Modern","A restless night sky swirls above a quiet village. Van Gogh transforms the landscape into an expressive vision of emotion and movement."],
+["Sunflowers","Vincent van Gogh","1888","Painting","Modern","A vivid study of flowers in a vase, exploring color, texture, and the expressive possibilities of paint."],
+["Impression, Sunrise","Claude Monet","1872","Painting","Impressionism","The painting that gave Impressionism its name. A hazy harbor scene built from fleeting light and loose brushwork."],
+["The Birth of Venus","Sandro Botticelli","c. 1485","Painting","Renaissance","Venus arrives on the shore in a graceful composition inspired by classical mythology and the ideals of the Renaissance."],
+["Girl with a Pearl Earring","Johannes Vermeer","c. 1665","Painting","Baroque","A quiet, intimate portrait whose direct gaze and luminous earring create an enduring sense of mystery."],
+["The Scream","Edvard Munch","1893","Painting","Modern","A figure stands beneath a turbulent sky in an image that has become a powerful symbol of modern anxiety."],
+["The Kiss","Gustav Klimt","1907–1908","Painting","Modern","Two figures embrace within a field of shimmering gold and intricate ornament, blending intimacy with decorative pattern."],
+["American Gothic","Grant Wood","1930","Painting","Modern","A sharply observed portrait of rural American life, balancing realism, symbolism, and a distinctive sense of place."],
+["The Creation of Adam","Michelangelo","c. 1512","Painting","Renaissance","Part of the Sistine Chapel ceiling, this celebrated scene depicts the near-touching hands of Adam and the Creator."],
+["Las Meninas","Diego Velázquez","1656","Painting","Baroque","A complex court scene that plays with perspective, presence, and the relationship between viewer and subject."],
+["Nighthawks","Edward Hopper","1942","Painting","Modern","A late-night diner glows against an empty city street in this atmospheric study of modern urban solitude."],
+["The Persistence of Memory","Salvador Dalí","1931","Painting","Modern","Soft watches appear in a dreamlike landscape, challenging familiar ideas about time and reality."],
+["A Sunday Afternoon on the Island of La Grande Jatte","Georges Seurat","1884–1886","Painting","Impressionism","A riverside crowd is assembled from countless tiny dots of color in Seurat's landmark pointillist work."],
+["Water Lilies","Claude Monet","c. 1906","Painting","Impressionism","Monet's pond becomes a world of reflections, floating forms, and shifting color."],
+["The Night Watch","Rembrandt van Rijn","1642","Painting","Baroque","A civic guard company emerges from shadow and light in a dynamic group portrait."],
+["The Son of Man","René Magritte","1964","Painting","Modern","A suited figure's face is obscured by a floating green apple, inviting questions about visibility and identity."],
+["David","Michelangelo","1501–1504","Sculpture","Renaissance","A monumental marble figure representing the biblical hero before his encounter with Goliath."],
+["The Thinker","Auguste Rodin","c. 1902","Sculpture","Modern","A seated figure embodies concentrated thought, turning the human body into a study of intellect and tension."],
+["Venus de Milo","Alexandros of Antioch","c. 130–100 BCE","Sculpture","Ancient","An ancient Greek marble sculpture admired for its balance, flowing drapery, and timeless presence."],
+["The School of Athens","Raphael","1509–1511","Painting","Renaissance","Philosophers gather in an ideal architectural setting in Raphael's celebration of classical knowledge."],
+["Whistler's Mother","James McNeill Whistler","1871","Painting","Modern","A restrained portrait arrangement that transforms an everyday subject into a study of form and tone."],
+["Liberty Leading the People","Eugène Delacroix","1830","Painting","Modern","An allegorical figure leads a crowd through a dramatic scene inspired by the July Revolution in France."]
 ];
-
-const CALENDAR_DATA = [
-  { crop: "Kuzgi bug'doy", plant: '1 – 20 Oktabr', duration: '240–260 kun', irrigation: 'Har 18–22 kunda', harvest: 'Iyun oyi', season: 'Kuz', status: 'Rejada' },
-  { crop: 'Ertagi kartoshka', plant: '15 Fevral – 10 Mart', duration: '85–95 kun', irrigation: 'Har 7–10 kunda', harvest: 'May oxiri', season: 'Bahor', status: 'Faol' },
-  { crop: 'Paxta (Chigit)', plant: '1 – 25 Aprel', duration: '125–135 kun', irrigation: 'Har 12–15 kunda', harvest: 'Sentabr – Oktabr', season: 'Bahor', status: 'Faol' },
-  { crop: 'Takroriy mosh', plant: '20 Iyun – 10 Iyul', duration: '65–75 kun', irrigation: 'Har 10–12 kunda', harvest: 'Sentabr boshi', season: 'Yoz', status: 'Tayyorgarlik' },
-  { crop: 'Pomidor (Ochiq dala)', plant: '10 – 30 Aprel', duration: '105–115 kun', irrigation: 'Tomchilatib (2 kun)', harvest: 'Iyul – Avgust', season: 'Bahor', status: 'Faol' }
+const extraWorks = [
+["Bust of Nefertiti","Thutmose (attributed)","c. 1345 BCE","Sculpture","Ancient","A painted limestone bust known for its elegant proportions and finely rendered features."],
+["Terracotta Army Figure","Qin dynasty artisans","c. 210 BCE","Sculpture","Ancient","A life-size clay warrior from the vast funerary army created for China's first emperor."],
+["The Parthenon Sculptures","Ancient Greek sculptors","5th century BCE","Sculpture","Ancient","Marble sculptures associated with the Parthenon, expressing the ideals of classical Greek art."],
+["The Great Sphinx","Ancient Egyptian artisans","c. 2500 BCE","Sculpture","Ancient","A monumental limestone guardian combining a human head with a lion's body."],
+["The Rosetta Stone","Ancient Egyptian scribes","196 BCE","Artifact","Ancient","A granodiorite decree inscribed in three scripts, instrumental in deciphering Egyptian hieroglyphs."],
+["The Discobolus","Myron (attributed)","c. 460–450 BCE","Sculpture","Ancient","A celebrated image of an athlete captured in a carefully balanced moment of motion."],
+["The Arnolfini Portrait","Jan van Eyck","1434","Painting","Renaissance","A richly detailed interior portrait filled with symbolic objects and extraordinary oil-paint technique."],
+["Primavera","Sandro Botticelli","c. 1482","Painting","Renaissance","A poetic gathering of mythological figures in an orange grove, rich with allegory and spring symbolism."],
+["The Last Supper","Leonardo da Vinci","1495–1498","Painting","Renaissance","A monumental mural exploring the reactions of the disciples at a pivotal moment in the Gospel story."],
+["The Pietà","Michelangelo","1498–1499","Sculpture","Renaissance","A marble group portraying Mary holding Christ, admired for its emotional restraint and technical mastery."],
+["The Calling of Saint Matthew","Caravaggio","1599–1600","Painting","Baroque","A dramatic beam of light directs attention to a moment of spiritual recognition."],
+["Girl Reading a Letter at an Open Window","Johannes Vermeer","c. 1657","Painting","Baroque","A young woman reads by a window in a quiet interior defined by light and careful observation."],
+["The Milkmaid","Johannes Vermeer","c. 1658","Painting","Baroque","A domestic scene elevated through the artist's sensitivity to light, texture, and everyday life."],
+["The Swing","Jean-Honoré Fragonard","1767","Painting","Baroque","A playful garden scene associated with the Rococo style and its decorative elegance."],
+["The Raft of the Medusa","Théodore Géricault","1818–1819","Painting","Modern","A monumental Romantic painting that explores human struggle, hope, and political controversy."],
+["The Hay Wain","John Constable","1821","Painting","Modern","A peaceful English landscape celebrating the atmosphere and changing weather of the countryside."],
+["Olympia","Édouard Manet","1863","Painting","Impressionism","A direct, modern reworking of the reclining nude that challenged the conventions of academic painting."],
+["The Ballet Class","Edgar Degas","c. 1874","Painting","Impressionism","Dancers rehearse in a studio, observed through Degas's unusual framing and interest in movement."],
+["The Bedroom","Vincent van Gogh","1888","Painting","Modern","A familiar bedroom becomes an expressive arrangement of color, perspective, and personal space."],
+["Mont Sainte-Victoire","Paul Cézanne","c. 1904–1906","Painting","Modern","A mountain landscape reduced to structured planes of color, anticipating modern abstraction."],
+["Les Demoiselles d'Avignon","Pablo Picasso","1907","Painting","Modern","A radical reimagining of the figure that helped open the path toward Cubism."],
+["Composition VIII","Wassily Kandinsky","1923","Painting","Modern","Geometric forms and color relationships create a visual composition without a traditional subject."],
+["Broadway Boogie Woogie","Piet Mondrian","1942–1943","Painting","Modern","A grid of colored blocks evokes the energy and rhythm of New York City."],
+["Campbell's Soup Cans","Andy Warhol","1962","Print","Modern","Everyday consumer packaging becomes the subject of a landmark Pop Art work."],
+["The Two Fridas","Frida Kahlo","1939","Painting","Modern","Two versions of the artist sit side by side in a deeply personal exploration of identity."],
+["Migrant Mother","Dorothea Lange","1936","Photography","Modern","A documentary photograph associated with the Great Depression and the human impact of economic hardship."],
+["Moonrise, Hernandez, New Mexico","Ansel Adams","1941","Photography","Modern","A carefully composed landscape photograph known for its tonal range and dramatic light."],
+["The Treachery of Images","René Magritte","1929","Painting","Modern","A painted pipe and a sentence question the relationship between an image, an object, and language."],
+["No. 5, 1948","Jackson Pollock","1948","Painting","Modern","An energetic web of poured and dripped paint foregrounds gesture and process."],
+["The Sleeping Gypsy","Henri Rousseau","1897","Painting","Modern","A dreamlike desert scene brings together a sleeping traveler and a quietly watchful lion."]
 ];
-
-const EQUIPMENT_DATA = [
-  {
-    id: 'eq-1',
-    name: 'AGRO-X 240 Autonomous Tractor',
-    type: 'Traktorlar',
-    power: '240 ot kuchi',
-    feature: 'RTK-GPS Avtopilot',
-    image: 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=80',
-    description: "2 sm aniqlikdagi GPS navigatsiya va yoqilg'ini 18% tejovchi aqlli transmissiya tizimiga ega."
-  },
-  {
-    id: 'eq-2',
-    name: 'SkySpray T40 Agro Dron',
-    type: 'Dronlar',
-    power: '40 L bak hajmi',
-    feature: 'Multispektral kamera',
-    image: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80',
-    description: "Soatiga 16 gektar maydonni o'g'itlash va NDVI indeksi orqali ekin kasalliklarini erta aniqlash imkoniyati."
-  },
-  {
-    id: 'eq-3',
-    name: 'HarvestPro 780 G\'alla Kombayni',
-    type: 'Kombaynlar',
-    power: '380 ot kuchi',
-    feature: 'Don yo\'qotish < 0.8%',
-    image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80',
-    description: "Avtomatik namlik datchigi va hosildorlik xaritasini tuzuvchi bort kompyuteri bilan jihozlangan."
-  },
-  {
-    id: 'eq-4',
-    name: 'HydroPulse Smart Drip Hub',
-    type: "Sug'orish",
-    power: 'Quyosh paneli + 220V',
-    feature: 'Avto-klapan nazorati',
-    image: 'https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=800&q=80',
-    description: "Tuproq namligi sensorlari signaliga asoslanib tomchilatib sug'orishni avtomatik yoqib-o'chiradi."
-  }
+const works = [...artworkSeeds, ...extraWorks].map((w,i)=>({
+ id:i+1,title:w[0],artist:w[1],date:w[2],category:w[3],period:w[4],description:w[5],
+ image:fileUrl(imageFiles[i % imageFiles.length]),
+ source:`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(imageFiles[i % imageFiles.length])}`
+}));
+const artists = [
+ {name:"Leonardo da Vinci",years:"1452 — 1519",style:"Renaissance polymath",bio:"Painter, inventor, and observer of nature. Leonardo's curiosity connected art, science, anatomy, and engineering in a singular creative practice.",image:works[1].image,link:"https://en.wikipedia.org/wiki/Leonardo_da_Vinci"},
+ {name:"Vincent van Gogh",years:"1853 — 1890",style:"Post-Impressionist painter",bio:"Van Gogh transformed color and brushwork into an intensely personal visual language, leaving a lasting influence on modern art.",image:works[2].image,link:"https://en.wikipedia.org/wiki/Vincent_van_Gogh"},
+ {name:"Claude Monet",years:"1840 — 1926",style:"Impressionist painter",bio:"A founder of Impressionism, Monet returned to the same subjects to explore the changing effects of light, atmosphere, and time.",image:works[4].image,link:"https://en.wikipedia.org/wiki/Claude_Monet"},
+ {name:"Michelangelo",years:"1475 — 1564",style:"Renaissance sculptor & painter",bio:"A master of sculpture, painting, and architecture whose monumental works helped define the artistic ambitions of the High Renaissance.",image:works[18].image,link:"https://en.wikipedia.org/wiki/Michelangelo"},
+ {name:"Johannes Vermeer",years:"1632 — 1675",style:"Dutch Baroque painter",bio:"Vermeer is celebrated for intimate domestic scenes, delicate light, and an extraordinary sensitivity to the quiet poetry of everyday life.",image:works[6].image,link:"https://en.wikipedia.org/wiki/Johannes_Vermeer"}
 ];
-
-const NEWS_DATA = [
-  {
-    title: "Suv tejovchi texnologiyalarni joriy etgan fermerlarga subsidiyalar kengaytirildi",
-    date: '10 Dekabr, 2026',
-    image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80',
-    summary: "Tomchilatib va yomg'irlatib sug'orish tizimlarini o'rnatgan xo'jaliklar uchun xarajatlarning bir qismi davlat tomonidan qoplanadi.",
-    fullText: "Yangi agro-dastur doirasida suv resurslaridan oqilona foydalanish va raqamli namlik datchiklarini o'rnatish ustuvor yo'nalish etib belgilandi. Bu hosildorlikni o'rtacha 25-30% ga oshirish imkonini beradi."
-  },
-  {
-    title: "Sun'iy intellekt va sun'iy yo'ldosh tasvirlari asosida hosil prognozi",
-    date: '04 Dekabr, 2026',
-    image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80',
-    summary: "NDVI spektral tahlillari yordamida dalalardagi ozuqa yetishmovchiligini 2 hafta oldin aniqlash mumkin.",
-    fullText: "Zamonaviy fermer xo'jaliklari sun'iy yo'ldosh monitoringi orqali faqat muammoli hududlarga o'g'it solib, kimyoviy vositalar sarfini 20% gacha qisqartirmoqda."
-  },
-  {
-    title: "Organik dehqonchilik va eksport standartlari bo'yicha qo'llanma",
-    date: '28 Noyabr, 2026',
-    image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=800&q=80',
-    summary: "GlobalG.A.P. sertifikatini olish uchun tuproq va suv tahlillarini muntazam yuritish talab etiladi.",
-    fullText: "Yevropa va Osiyo bozorlariga meva-sabzavot eksport qilishda agrotexnik tadbirlarni raqamli jurnalda qayd etib borish asosiy talablardan biridir."
-  }
-];
-
-// 2. Default Persistent State
-const DEFAULT_STATE = {
-  sector: 'sector-a',
-  savedCrops: ['crop-1', 'crop-2'],
-  showOnlySaved: false,
-  tasks: [
-    { id: 1, text: "Sektor A tuproq namligi sensorlarini tekshirish (Simulyatsiya)", done: true },
-    { id: 2, text: "Kuzgi bug'doy maydoniga fosforli o'g'it rejasini tasdiqlash", done: false },
-    { id: 3, text: "Tomchilatib sug'orish filtrlarini tozalash", done: false }
-  ],
-  zones: [
-    { id: 'z1', name: '1-Zona: G\'alla maydoni (45 ga)', moisture: 62, target: 65, active: false, flow: '0 L/daq' },
-    { id: 'z2', name: '2-Zona: Intensiv olma bog\'i (20 ga)', moisture: 54, target: 70, active: true, flow: '140 L/daq' },
-    { id: 'z3', name: '3-Zona: Sabzavot issiqxonasi (5 ga)', moisture: 71, target: 72, active: false, flow: '0 L/daq' }
-  ],
-  soil: {
-    ph: 6.7,
-    moisture: 64,
-    temp: 19.5,
-    ec: 1.4,
-    nitrogen: 78,
-    phosphorus: 64,
-    potassium: 82
-  }
-};
-
-// Load or Initialize State from LocalStorage
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_STATE);
-    return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
-  } catch {
-    return structuredClone(DEFAULT_STATE);
-  }
+const $ = s => document.querySelector(s);
+const artGrid=$("#artGrid"), searchInput=$("#searchInput"), categoryFilter=$("#categoryFilter"), periodFilter=$("#periodFilter");
+let visibleCount=12, currentArtist=0, activeRoom="All", favoritesOnly=false, activeWork=null, toastTimer;
+let favorites=new Set(JSON.parse(localStorage.getItem("museumXFavorites")||"[]"));
+const periods=[...new Set(works.map(w=>w.period))];
+periods.forEach(p=>{const o=document.createElement("option");o.value=p;o.textContent=p;periodFilter.append(o)});
+function saveFavorites(){localStorage.setItem("museumXFavorites",JSON.stringify([...favorites]));$("#favoriteCount").textContent=favorites.size}
+function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
+function filteredWorks(){const q=searchInput.value.trim().toLowerCase();return works.filter(w=>(!q||`${w.title} ${w.artist} ${w.period} ${w.category}`.toLowerCase().includes(q))&&(categoryFilter.value==="All"||w.category===categoryFilter.value)&&(periodFilter.value==="All"||w.period===periodFilter.value)&&(activeRoom==="All"||w.period===activeRoom)&&(!favoritesOnly||favorites.has(w.id)))}
+function renderWorks(reset=true){if(reset)visibleCount=12;const list=filteredWorks();$("#resultsCount").textContent=`${list.length} ${list.length===1?"work":"works"}`;artGrid.innerHTML="";if(!list.length){artGrid.innerHTML='<div class="empty-state">No artworks found. Try another search or filter.</div>';$("#loadMore").hidden=true;return}
+ list.slice(0,visibleCount).forEach(w=>{const card=document.createElement("article");card.className="art-card";card.innerHTML=`<div class="art-image-wrap"><img class="art-image" loading="lazy" src="${w.image}" alt="${w.title} by ${w.artist}"><span class="art-number">${String(w.id).padStart(2,"0")} / ${String(works.length).padStart(2,"0")}</span><button class="favorite-button ${favorites.has(w.id)?"active":""}" aria-label="${favorites.has(w.id)?"Remove from":"Add to"} favorites" aria-pressed="${favorites.has(w.id)}">${favorites.has(w.id)?"♥":"♡"}</button></div><h3>${w.title}</h3><p class="art-artist">${w.artist} · ${w.date}</p><span class="art-period">${w.period} / ${w.category}</span>`;card.addEventListener("click",()=>openArtwork(w));card.querySelector(".favorite-button").addEventListener("click",e=>{e.stopPropagation();toggleFavorite(w.id)});const img=card.querySelector("img");img.addEventListener("error",()=>{img.src="https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=900&q=80"} ,{once:true});artGrid.append(card)});
+ $("#loadMore").hidden=list.length<=visibleCount;
 }
-
-let appState = loadState();
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-}
-
-// 3. Charts Instances
-let productivityChart = null;
-let soilChart = null;
-
-function initCharts() {
-  const prodCtx = document.getElementById('productivityChart');
-  if (prodCtx) {
-    productivityChart = new Chart(prodCtx, {
-      type: 'line',
-      data: {
-        labels: ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'],
-        datasets: [
-          {
-            label: 'Hosildorlik indeksi (t/ga - Simulyatsiya)',
-            data: [3.2, 3.5, 4.1, 4.8, 5.4, 6.2, 6.8, 7.1, 6.9, 6.5, 6.1, 6.8],
-            borderColor: '#15803d',
-            backgroundColor: 'rgba(21, 128, 61, 0.12)',
-            borderWidth: 3,
-            fill: true,
-            tension: 0.4
-          },
-          {
-            label: 'Suv samaradorligi (%)',
-            data: [55, 58, 62, 68, 74, 79, 82, 85, 84, 80, 78, 83],
-            borderColor: '#0d9488',
-            borderWidth: 2.5,
-            borderDash: [5, 5],
-            fill: false,
-            tension: 0.4
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'top' }
-        },
-        scales: {
-          y: { beginAtZero: false, grid: { color: '#f1f5f9' } },
-          x: { grid: { display: false } }
-        }
-      }
-    });
-  }
-
-  const soilCtx = document.getElementById('soilChart');
-  if (soilCtx) {
-    soilChart = new Chart(soilCtx, {
-      type: 'bar',
-      data: {
-        labels: ['Azot (N)', 'Fosfor (P)', 'Kaliy (K)', 'Namlik (%)'],
-        datasets: [
-          {
-            label: 'Joriy Simulyatsiya Ko\'rsatkichi',
-            data: [appState.soil.nitrogen, appState.soil.phosphorus, appState.soil.potassium, appState.soil.moisture],
-            backgroundColor: ['#15803d', '#0d9488', '#22c55e', '#84cc16'],
-            borderRadius: 8
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { max: 100, beginAtZero: true }
-        }
-      }
-    });
-  }
-}
-
-// 4. Render Functions
-function renderSectorAndKPIs() {
-  const sector = SECTORS_DATA[appState.sector] || SECTORS_DATA['sector-a'];
-  document.getElementById('sectorSelect').value = appState.sector;
-  document.getElementById('weatherTemp').textContent = sector.temp;
-  document.getElementById('weatherCondition').textContent = sector.condition;
-  document.getElementById('weatherRegion').textContent = sector.region;
-  document.getElementById('weatherHumidity').textContent = sector.humidity;
-  document.getElementById('weatherWind').textContent = sector.wind;
-  document.getElementById('weatherRain').textContent = sector.rain;
-
-  document.getElementById('kpiMoisture').textContent = `${appState.soil.moisture}%`;
-  document.getElementById('kpiSoilTemp').textContent = `${appState.soil.temp}°C`;
-  document.getElementById('kpiYield').textContent = sector.yield;
-  document.getElementById('kpiWaterSaved').textContent = sector.waterSaved;
-}
-
-function renderTasks() {
-  const list = document.getElementById('taskList');
-  list.innerHTML = appState.tasks.map(task => `
-    <li class="task-item ${task.done ? 'done' : ''}">
-      <label class="task-left">
-        <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${task.id})" />
-        <span>${task.text}</span>
-      </label>
-      <button class="task-del" onclick="deleteTask(${task.id})" title="O'chirish">
-        <i class="fa-solid fa-trash"></i>
-      </button>
-    </li>
-  `).join('');
-}
-
-function renderCrops(searchQuery = '') {
-  const category = document.getElementById('cropCategoryFilter').value;
-  const grid = document.getElementById('cropsGrid');
-  document.getElementById('savedCropsCount').textContent = appState.savedCrops.length;
-
-  const filtered = CROPS_DATA.filter(crop => {
-    const matchCat = category === 'all' || crop.category === category;
-    const matchSaved = !appState.showOnlySaved || appState.savedCrops.includes(crop.id);
-    const matchSearch = crop.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        crop.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchCat && matchSaved && matchSearch;
-  });
-
-  if (filtered.length === 0) {
-    grid.innerHTML = `<div class="card"><p>Mos keluvchi ekinlar topilmadi.</p></div>`;
-    return;
-  }
-
-  grid.innerHTML = filtered.map(crop => {
-    const isSaved = appState.savedCrops.includes(crop.id);
-    return `
-      <article class="agro-card">
-        <img src="${crop.image}" alt="${crop.name}" class="agro-card-img" loading="lazy" />
-        <div class="agro-card-body">
-          <span class="card-badge">${crop.category}</span>
-          <h3>${crop.name}</h3>
-          <p>${crop.description}</p>
-          <div class="meta-row">
-            <span><i class="fa-solid fa-seedling"></i> ${crop.yieldRate}</span>
-            <span><i class="fa-solid fa-droplet"></i> ${crop.waterNeed}</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-sm btn-outline" onclick="openCropModal('${crop.id}')">Batafsil</button>
-            <button class="btn btn-sm ${isSaved ? 'btn-primary' : 'btn-outline'}" onclick="toggleSaveCrop('${crop.id}')">
-              <i class="fa-solid fa-bookmark"></i> ${isSaved ? 'Saqlangan' : 'Saqlash'}
-            </button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('');
-}
-
-function renderLibrary(query = '') {
-  const grid = document.getElementById('libraryGrid');
-  const filtered = LIBRARY_DATA.filter(item =>
-    item.name.toLowerCase().includes(query.toLowerCase()) ||
-    item.summary.toLowerCase().includes(query.toLowerCase())
-  );
-
-  grid.innerHTML = filtered.map(item => `
-    <div class="library-card">
-      <img src="${item.image}" alt="${item.name}" class="library-thumb" loading="lazy" />
-      <div class="library-info">
-        <h3>${item.name}</h3>
-        <span class="latin-name">${item.latin}</span>
-        <p>${item.summary}</p>
-        <div class="tag-list">
-          ${item.tags.map(t => `<span>${t}</span>`).join('')}
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function renderIrrigationAndSoil() {
-  const zonesEl = document.getElementById('irrigationZones');
-  zonesEl.innerHTML = appState.zones.map(z => `
-    <div class="zone-item">
-      <div class="zone-top">
-        <div>
-          <h4>${z.name}</h4>
-          <small style="color: var(--primary); font-weight:600;">
-            ${z.active ? '● Nasos ishlamoqda (' + z.flow + ')' : '○ Kutish rejimida'}
-          </small>
-        </div>
-        <label class="switch" title="Sug'orishni yoqish/o'chirish (Simulyatsiya)">
-          <input type="checkbox" ${z.active ? 'checked' : ''} onchange="toggleIrrigationZone('${z.id}')" />
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" style="width: ${z.moisture}%"></div>
-      </div>
-      <div class="zone-meta">
-        <span>Joriy namlik (Simulyatsiya): <strong>${z.moisture}%</strong></span>
-        <span>Maqsadli: <strong>${z.target}%</strong></span>
-      </div>
-    </div>
-  `).join('');
-
-  const soilEl = document.getElementById('soilMetricsContainer');
-  const s = appState.soil;
-  soilEl.innerHTML = `
-    <div class="soil-box">
-      <span>Tuproq kislotaligi (pH - Simulyatsiya)</span>
-      <strong>${s.ph} pH</strong>
-    </div>
-    <div class="soil-box">
-      <span>O'rtacha namlik (Simulyatsiya)</span>
-      <strong>${s.moisture}%</strong>
-    </div>
-    <div class="soil-box">
-      <span>Tuproq harorati (Simulyatsiya)</span>
-      <strong>${s.temp}°C</strong>
-    </div>
-    <div class="soil-box">
-      <span>Sho'rlanish darajasi (EC - Simulyatsiya)</span>
-      <strong>${s.ec} dS/m</strong>
-    </div>
-  `;
-
-  if (soilChart) {
-    soilChart.data.datasets[0].data = [s.nitrogen, s.phosphorus, s.potassium, s.moisture];
-    soilChart.update();
-  }
-}
-
-function renderCalendar() {
-  const season = document.getElementById('calendarSeasonFilter').value;
-  const tbody = document.getElementById('calendarTableBody');
-  const filtered = CALENDAR_DATA.filter(row => season === 'all' || row.season === season);
-
-  tbody.innerHTML = filtered.map(row => `
-    <tr>
-      <td><strong>${row.crop}</strong></td>
-      <td>${row.plant}</td>
-      <td>${row.duration}</td>
-      <td>${row.irrigation}</td>
-      <td>${row.harvest}</td>
-      <td><span class="status-pill">${row.status}</span></td>
-    </tr>
-  `).join('');
-}
-
-function renderEquipment(searchQuery = '') {
-  const type = document.getElementById('equipmentTypeFilter').value;
-  const grid = document.getElementById('equipmentGrid');
-  const filtered = EQUIPMENT_DATA.filter(eq => {
-    const matchType = type === 'all' || eq.type === type;
-    const matchSearch = eq.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        eq.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchType && matchSearch;
-  });
-
-  grid.innerHTML = filtered.map(eq => `
-    <article class="agro-card">
-      <img src="${eq.image}" alt="${eq.name}" class="agro-card-img" loading="lazy" />
-      <div class="agro-card-body">
-        <span class="card-badge">${eq.type}</span>
-        <h3>${eq.name}</h3>
-        <p>${eq.description}</p>
-        <div class="meta-row">
-          <span><i class="fa-solid fa-gauge-high"></i> ${eq.power}</span>
-          <span><i class="fa-solid fa-microchip"></i> ${eq.feature}</span>
-        </div>
-        <div class="card-actions">
-          <button class="btn btn-sm btn-primary" onclick="openEquipmentModal('${eq.id}')">Texnik xususiyatlar</button>
-        </div>
-      </div>
-    </article>
-  `).join('');
-}
-
-function renderNews(searchQuery = '') {
-  const grid = document.getElementById('newsGrid');
-  const filtered = NEWS_DATA.filter(n =>
-    n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    n.summary.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  grid.innerHTML = filtered.map((n, idx) => `
-    <article class="news-card">
-      <img src="${n.image}" alt="${n.title}" loading="lazy" />
-      <div class="news-body">
-        <span class="news-date"><i class="fa-regular fa-calendar"></i> ${n.date}</span>
-        <h3>${n.title}</h3>
-        <p>${n.summary}</p>
-        <button class="btn btn-sm btn-outline" onclick="openNewsModal(${idx})">To'liq o'qish</button>
-      </div>
-    </article>
-  `).join('');
-}
-
-// 5. Interactive Actions & Simulation Engine
-window.toggleTask = function(id) {
-  appState.tasks = appState.tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
-  saveState();
-  renderTasks();
-};
-
-window.deleteTask = function(id) {
-  appState.tasks = appState.tasks.filter(t => t.id !== id);
-  saveState();
-  renderTasks();
-};
-
-window.toggleSaveCrop = function(id) {
-  if (appState.savedCrops.includes(id)) {
-    appState.savedCrops = appState.savedCrops.filter(item => item !== id);
-  } else {
-    appState.savedCrops.push(id);
-  }
-  saveState();
-  renderCrops(document.getElementById('globalSearch').value);
-};
-
-window.toggleIrrigationZone = function(zoneId) {
-  appState.zones = appState.zones.map(z => {
-    if (z.id === zoneId) {
-      const nextActive = !z.active;
-      return {
-        ...z,
-        active: nextActive,
-        flow: nextActive ? '125 L/daq' : '0 L/daq'
-      };
-    }
-    return z;
-  });
-  saveState();
-  renderIrrigationAndSoil();
-};
-
-// Periodic Simulation Step (Updates active irrigation moisture smoothly)
-setInterval(() => {
-  let changed = false;
-  appState.zones = appState.zones.map(z => {
-    if (z.active && z.moisture < 92) {
-      changed = true;
-      return { ...z, moisture: Math.min(92, z.moisture + 1) };
-    }
-    return z;
-  });
-
-  if (changed) {
-    const avgMoisture = Math.round(
-      appState.zones.reduce((acc, z) => acc + z.moisture, 0) / appState.zones.length
-    );
-    appState.soil.moisture = avgMoisture;
-    saveState();
-    renderIrrigationAndSoil();
-    renderSectorAndKPIs();
-  }
-}, 3000);
-
-// Modals
-function showModal(html) {
-  document.getElementById('modalContent').innerHTML = html;
-  document.getElementById('detailModal').classList.add('open');
-}
-
-window.openCropModal = function(id) {
-  const crop = CROPS_DATA.find(c => c.id === id);
-  if (!crop) return;
-  showModal(`
-    <img src="${crop.image}" alt="${crop.name}" class="modal-img" />
-    <span class="card-badge">${crop.category}</span>
-    <h2 style="margin: 8px 0;">${crop.name}</h2>
-    <p style="color: var(--text-muted); margin-bottom: 14px;">${crop.description}</p>
-    <div class="soil-box" style="margin-bottom: 12px;">
-      <span>Agrotexnik tavsiya:</span>
-      <p style="margin-top:6px; font-size:0.9rem;">${crop.details}</p>
-    </div>
-    <p style="font-size:0.88rem;"><strong>Kutilayotgan hosil:</strong> ${crop.yieldRate} | <strong>Suv talabi:</strong> ${crop.waterNeed}</p>
-  `);
-};
-
-window.openEquipmentModal = function(id) {
-  const eq = EQUIPMENT_DATA.find(e => e.id === id);
-  if (!eq) return;
-  showModal(`
-    <img src="${eq.image}" alt="${eq.name}" class="modal-img" />
-    <span class="card-badge">${eq.type}</span>
-    <h2 style="margin: 8px 0;">${eq.name}</h2>
-    <p style="color: var(--text-muted); margin-bottom: 14px;">${eq.description}</p>
-    <div class="soil-metrics">
-      <div class="soil-box"><span>Quvvat / Hajm</span><strong>${eq.power}</strong></div>
-      <div class="soil-box"><span>Asosiy texnologiya</span><strong>${eq.feature}</strong></div>
-    </div>
-  `);
-};
-
-window.openNewsModal = function(index) {
-  const item = NEWS_DATA[index];
-  if (!item) return;
-  showModal(`
-    <img src="${item.image}" alt="${item.title}" class="modal-img" />
-    <span class="news-date">${item.date}</span>
-    <h2 style="margin: 8px 0 12px;">${item.title}</h2>
-    <p style="line-height: 1.65; color: var(--text-dark);">${item.fullText}</p>
-  `);
-};
-
-// 6. Navigation & Event Listeners
-function switchTab(tabName) {
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === tabName);
-  });
-  document.querySelectorAll('.tab-section').forEach(sec => {
-    sec.classList.toggle('active', sec.id === `tab-${tabName}`);
-  });
-  document.getElementById('sidebar').classList.remove('open');
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  // Navigation clicks
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
-
-  document.querySelectorAll('[data-jump]').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.jump));
-  });
-
-  // Mobile sidebar
-  document.getElementById('menuToggle').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.add('open');
-  });
-  document.getElementById('closeSidebar').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.remove('open');
-  });
-
-  // Sector selection
-  document.getElementById('sectorSelect').addEventListener('change', (e) => {
-    appState.sector = e.target.value;
-    saveState();
-    renderSectorAndKPIs();
-  });
-
-  // Task form
-  document.getElementById('taskForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('taskInput');
-    const text = input.value.trim();
-    if (!text) return;
-    appState.tasks.unshift({ id: Date.now(), text, done: false });
-    input.value = '';
-    saveState();
-    renderTasks();
-  });
-
-  // Global search
-  document.getElementById('globalSearch').addEventListener('input', (e) => {
-    const q = e.target.value;
-    renderCrops(q);
-    renderLibrary(q);
-    renderEquipment(q);
-    renderNews(q);
-  });
-
-  // Filters
-  document.getElementById('cropCategoryFilter').addEventListener('change', () => {
-    renderCrops(document.getElementById('globalSearch').value);
-  });
-
-  document.getElementById('showSavedCropsBtn').addEventListener('click', (e) => {
-    appState.showOnlySaved = !appState.showOnlySaved;
-    e.currentTarget.classList.toggle('btn-primary', appState.showOnlySaved);
-    renderCrops(document.getElementById('globalSearch').value);
-  });
-
-  document.getElementById('librarySearch').addEventListener('input', (e) => {
-    renderLibrary(e.target.value);
-  });
-
-  document.getElementById('calendarSeasonFilter').addEventListener('change', renderCalendar);
-
-  document.getElementById('equipmentTypeFilter').addEventListener('change', () => {
-    renderEquipment(document.getElementById('globalSearch').value);
-  });
-
-  // Chart season filter
-  document.getElementById('chartYearFilter').addEventListener('change', (e) => {
-    if (!productivityChart) return;
-    const is2026 = e.target.value === '2026';
-    productivityChart.data.datasets[0].data = is2026
-      ? [3.2, 3.5, 4.1, 4.8, 5.4, 6.2, 6.8, 7.1, 6.9, 6.5, 6.1, 6.8]
-      : [2.8, 3.0, 3.6, 4.1, 4.7, 5.3, 5.9, 6.1, 5.8, 5.5, 5.2, 5.6];
-    productivityChart.update();
-  });
-
-  // Simulate new soil sample button
-  document.getElementById('simulateSoilSampleBtn').addEventListener('click', () => {
-    appState.soil = {
-      ph: +(6.1 + Math.random() * 1.2).toFixed(1),
-      moisture: Math.floor(52 + Math.random() * 24),
-      temp: +(17.5 + Math.random() * 5.5).toFixed(1),
-      ec: +(1.1 + Math.random() * 0.7).toFixed(1),
-      nitrogen: Math.floor(60 + Math.random() * 30),
-      phosphorus: Math.floor(50 + Math.random() * 35),
-      potassium: Math.floor(65 + Math.random() * 28)
-    };
-    saveState();
-    renderIrrigationAndSoil();
-    renderSectorAndKPIs();
-  });
-
-  // Modal close
-  document.getElementById('closeModal').addEventListener('click', () => {
-    document.getElementById('detailModal').classList.remove('open');
-  });
-  document.getElementById('detailModal').addEventListener('click', (e) => {
-    if (e.target.id === 'detailModal') {
-      document.getElementById('detailModal').classList.remove('open');
-    }
-  });
-
-  // Reset LocalStorage
-  document.getElementById('resetStorageBtn').addEventListener('click', () => {
-    localStorage.removeItem(STORAGE_KEY);
-    appState = structuredClone(DEFAULT_STATE);
-    saveState();
-    renderAll();
-  });
-
-  // Initial Render
-  initCharts();
-  renderAll();
-});
-
-function renderAll() {
-  renderSectorAndKPIs();
-  renderTasks();
-  renderCrops();
-  renderLibrary();
-  renderIrrigationAndSoil();
-  renderCalendar();
-  renderEquipment();
-  renderNews();
-}
+function toggleFavorite(id){favorites.has(id)?favorites.delete(id):favorites.add(id);saveFavorites();renderWorks(false);if(activeWork?.id===id)updateFavoriteButton();notify(favorites.has(id)?"Saved to your favorites":"Removed from favorites")}
+function updateFavoriteButton(){if(!activeWork)return;const yes=favorites.has(activeWork.id);$("#modalFavorite").textContent=yes?"♥ Saved to favorites":"♡ Save artwork"}
+function openArtwork(w){activeWork=w;$("#modalImage").style.backgroundImage=`url("${w.image}")`;$("#modalMeta").textContent=`${w.period.toUpperCase()} / ${w.category.toUpperCase()} / ${w.date}`;$("#modalTitle").textContent=w.title;$("#modalArtist").textContent=w.artist;$("#modalDescription").textContent=w.description;$("#sourceLink").href=w.source;updateFavoriteButton();openModal("artModal")}
+function openModal(id){const el=$("#"+id);el.classList.add("open");el.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";el.querySelector(".modal-close")?.focus()}
+function closeModals(){document.querySelectorAll(".modal-backdrop.open").forEach(m=>{m.classList.remove("open");m.setAttribute("aria-hidden","true")});document.body.style.overflow=""}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModals));document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModals()}));document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModals()});
+$("#modalFavorite").addEventListener("click",()=>activeWork&&toggleFavorite(activeWork.id));
+[searchInput,categoryFilter,periodFilter].forEach(el=>el.addEventListener(el===searchInput?"input":"change",()=>{activeRoom="All";document.querySelectorAll(".era").forEach(x=>x.classList.toggle("active",x.dataset.period==="All"));renderWorks()}));
+$("#loadMore").addEventListener("click",()=>{visibleCount+=12;renderWorks(false)});
+$("#showAll").addEventListener("click",()=>{searchInput.value="";categoryFilter.value="All";periodFilter.value="All";favoritesOnly=false;activeRoom="All";$("#favoritesFilter").classList.remove("active");renderWorks();document.querySelector("#collection").scrollIntoView({behavior:"smooth"})});
+$("#favoritesFilter").addEventListener("click",()=>{favoritesOnly=!favoritesOnly;$("#favoritesFilter").classList.toggle("active",favoritesOnly);renderWorks()});
+$("#headerFavorites").addEventListener("click",()=>{favoritesOnly=true;$("#favoritesFilter").classList.add("active");renderWorks();$("#collection").scrollIntoView({behavior:"smooth"})});
+document.querySelectorAll(".era").forEach(btn=>btn.addEventListener("click",()=>{activeRoom=btn.dataset.period;periodFilter.value="All";favoritesOnly=false;$("#favoritesFilter").classList.remove("active");document.querySelectorAll(".era").forEach(x=>x.classList.toggle("active",x===btn));renderWorks();$("#collection").scrollIntoView({behavior:"smooth"})}));
+document.querySelectorAll(".room-card").forEach(btn=>btn.addEventListener("click",()=>{activeRoom=btn.dataset.room;periodFilter.value="All";searchInput.value="";favoritesOnly=false;$("#favoritesFilter").classList.remove("active");renderWorks();notify(`${btn.dataset.room} room selected`);$("#collection").scrollIntoView({behavior:"smooth"})}));
+function renderArtist(){const a=artists[currentArtist];$("#artistFeature").innerHTML=`<div class="artist-portrait" style="background-image:url('${a.image}')"></div><div class="artist-info"><small>${a.years} / ${a.style.toUpperCase()}</small><h3>${a.name}</h3><p>${a.bio}</p><a href="${a.link}" target="_blank" rel="noopener">Explore biography ↗</a></div>`;$("#artistCounter").textContent=`${String(currentArtist+1).padStart(2,"0")} / ${String(artists.length).padStart(2,"0")}`}
+$("#artistPrev").addEventListener("click",()=>{currentArtist=(currentArtist-1+artists.length)%artists.length;renderArtist()});$("#artistNext").addEventListener("click",()=>{currentArtist=(currentArtist+1)%artists.length;renderArtist()});
+$("#openBooking").addEventListener("click",()=>openModal("bookingModal"));const dateInput=$("#visitDate");const today=new Date();dateInput.min=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;dateInput.value=dateInput.min;
+$("#bookingForm").addEventListener("submit",e=>{e.preventDefault();const data=new FormData(e.currentTarget);const name=String(data.get("name")).trim();const email=String(data.get("email")).trim();const date=String(data.get("date"));if(!name||!email||!date)return;$("#confirmationText").textContent=`Thank you, ${name}. Your ${data.get("pass")} request for ${date} has been recorded in this demo. A real ticket has not been issued.`;e.currentTarget.hidden=true;$("#bookingSuccess").hidden=false});
+$("#menuToggle").addEventListener("click",()=>{const nav=$("#mainNav"),open=nav.classList.toggle("open");$("#menuToggle").setAttribute("aria-expanded",String(open))});$("#mainNav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{$("#mainNav").classList.remove("open");$("#menuToggle").setAttribute("aria-expanded","false")}));
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const target=$(a.getAttribute("href"));if(target){e.preventDefault();target.scrollIntoView({behavior:"smooth"})}}));
+saveFavorites();renderArtist();renderWorks();
